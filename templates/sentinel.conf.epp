@@ -1,0 +1,109 @@
+<%- |
+  String[1] $master_name,
+  Stdlib::Host $redis_host,
+  Stdlib::Port $redis_port,
+  Integer[1] $quorum,
+  Stdlib::Port $sentinel_port,
+  Optional[Variant[String[1], Sensitive[String[1]]]] $auth_pass,
+  Optional[Variant[String[1], Sensitive[String[1]]]] $sentinel_auth_pass,
+  Integer[1] $down_after,
+  Integer[1] $failover_timeout,
+  Integer[1] $parallel_sync,
+  Stdlib::Absolutepath $log_file,
+  String $log_level,
+  Stdlib::Absolutepath $pid_file,
+  Stdlib::Absolutepath $working_dir,
+  Boolean $daemonize,
+  Array[Stdlib::IP::Address] $bind,
+  Boolean $protected_mode,
+  Optional[Stdlib::IP::Address] $announce_ip,
+  Optional[Stdlib::Port] $announce_port,
+  Optional[Stdlib::Absolutepath] $notification_script,
+  Optional[Stdlib::Absolutepath] $client_reconfig_script,
+  Optional[Stdlib::Port] $tls_port,
+  Optional[Stdlib::Absolutepath] $tls_cert_file,
+  Optional[Stdlib::Absolutepath] $tls_key_file,
+  Optional[Stdlib::Absolutepath] $tls_ca_cert_file,
+  String $tls_auth_clients,
+  Boolean $tls_replication,
+  Array[String] $acls,
+| -%>
+# Valkey Sentinel configuration file
+# Managed by Puppet - DO NOT EDIT MANUALLY
+
+################################## NETWORK ##################################
+
+<% if !$bind.empty { -%>
+bind <%= $bind.join(' ') %>
+<% } -%>
+port <%= $sentinel_port %>
+protected-mode <%= $protected_mode ? { true => 'yes', false => 'no' } %>
+
+################################## TLS ##################################
+
+<% if $tls_port { -%>
+tls-port <%= $tls_port %>
+<% if $tls_cert_file { -%>
+tls-cert-file <%= $tls_cert_file %>
+<% } -%>
+<% if $tls_key_file { -%>
+tls-key-file <%= $tls_key_file %>
+<% } -%>
+<% if $tls_ca_cert_file { -%>
+tls-ca-cert-file <%= $tls_ca_cert_file %>
+<% } -%>
+tls-auth-clients <%= $tls_auth_clients %>
+tls-replication <%= $tls_replication ? { true => 'yes', false => 'no' } %>
+<% } -%>
+
+################################# GENERAL ##################################
+
+daemonize <%= $daemonize ? { true => 'yes', false => 'no' } %>
+pidfile <%= $pid_file %>
+loglevel <%= $log_level %>
+logfile "<%= $log_file %>"
+dir <%= $working_dir %>
+
+<% if $announce_ip { -%>
+sentinel announce-ip <%= $announce_ip %>
+<% } -%>
+<% if $announce_port { -%>
+sentinel announce-port <%= $announce_port %>
+<% } -%>
+
+################################# SENTINEL ##################################
+
+sentinel monitor <%= $master_name %> <%= $redis_host %> <%= $redis_port %> <%= $quorum %>
+sentinel down-after-milliseconds <%= $master_name %> <%= $down_after %>
+sentinel failover-timeout <%= $master_name %> <%= $failover_timeout %>
+sentinel parallel-syncs <%= $master_name %> <%= $parallel_sync %>
+
+<% if $auth_pass { -%>
+<%   if $auth_pass =~ Sensitive { -%>
+sentinel auth-pass <%= $master_name %> <%= $auth_pass.unwrap %>
+<%   } else { -%>
+sentinel auth-pass <%= $master_name %> <%= $auth_pass %>
+<%   } -%>
+<% } -%>
+
+<% if $sentinel_auth_pass { -%>
+<%   if $sentinel_auth_pass =~ Sensitive { -%>
+sentinel sentinel-pass <%= $sentinel_auth_pass.unwrap %>
+<%   } else { -%>
+sentinel sentinel-pass <%= $sentinel_auth_pass %>
+<%   } -%>
+<% } -%>
+
+<% if $notification_script { -%>
+sentinel notification-script <%= $master_name %> <%= $notification_script %>
+<% } -%>
+
+<% if $client_reconfig_script { -%>
+sentinel client-reconfig-script <%= $master_name %> <%= $client_reconfig_script %>
+<% } -%>
+
+################################## SECURITY ###################################
+
+<% $acls.each |$acl| { -%>
+user <%= $acl %>
+<% } -%>

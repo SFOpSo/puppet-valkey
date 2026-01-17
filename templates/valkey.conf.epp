@@ -1,0 +1,140 @@
+<%- |
+| -%>
+# Valkey configuration file
+# Managed by Puppet - DO NOT EDIT MANUALLY
+
+################################## NETWORK ##################################
+
+<% if $valkey::bind and !$valkey::bind.empty { -%>
+bind <%= $valkey::bind.join(' ') %>
+<% } -%>
+port <%= $valkey::port %>
+protected-mode <%= $valkey::protected_mode ? { true => 'yes', false => 'no' } %>
+tcp-backlog <%= $valkey::tcp_backlog %>
+<% if $valkey::unixsocket { -%>
+unixsocket <%= $valkey::unixsocket %>
+<% if $valkey::unixsocketperm { -%>
+unixsocketperm <%= $valkey::unixsocketperm %>
+<% } -%>
+<% } -%>
+timeout <%= $valkey::timeout %>
+tcp-keepalive <%= $valkey::tcp_keepalive %>
+
+################################## TLS ##################################
+
+<% if $valkey::tls_port { -%>
+tls-port <%= $valkey::tls_port %>
+<% if $valkey::tls_cert_file { -%>
+tls-cert-file <%= $valkey::tls_cert_file %>
+<% } -%>
+<% if $valkey::tls_key_file { -%>
+tls-key-file <%= $valkey::tls_key_file %>
+<% } -%>
+<% if $valkey::tls_ca_cert_file { -%>
+tls-ca-cert-file <%= $valkey::tls_ca_cert_file %>
+<% } -%>
+tls-auth-clients <%= $valkey::tls_auth_clients %>
+<% } -%>
+
+################################# GENERAL ##################################
+
+daemonize <%= $valkey::daemonize ? { true => 'yes', false => 'no' } %>
+pidfile <%= $valkey::pid_file %>
+loglevel <%= $valkey::log_level %>
+logfile <%= $valkey::log_file %>
+databases <%= $valkey::databases %>
+
+################################ SNAPSHOTTING ################################
+
+<% if $valkey::save_db_to_disk { -%>
+<% $valkey::save_db_to_disk_interval.each |$seconds, $changes| { -%>
+save <%= $seconds %> <%= $changes %>
+<% } -%>
+<% } else { -%>
+save ""
+<% } -%>
+rdbcompression <%= $valkey::rdbcompression ? { true => 'yes', false => 'no' } %>
+dbfilename <%= $valkey::dbfilename %>
+dir <%= $valkey::workdir %>
+
+################################# REPLICATION #################################
+
+<% if $valkey::replicaof { -%>
+replicaof <%= $valkey::replicaof %>
+<% } -%>
+<% if $valkey::masterauth { -%>
+<%   if $valkey::masterauth =~ Sensitive { -%>
+masterauth <%= $valkey::masterauth.unwrap %>
+<%   } else { -%>
+masterauth <%= $valkey::masterauth %>
+<%   } -%>
+<% } -%>
+replica-serve-stale-data <%= $valkey::replica_serve_stale_data ? { true => 'yes', false => 'no' } %>
+replica-read-only <%= $valkey::replica_read_only ? { true => 'yes', false => 'no' } %>
+repl-ping-replica-period <%= $valkey::repl_ping_replica_period %>
+repl-timeout <%= $valkey::repl_timeout %>
+repl-backlog-size <%= $valkey::repl_backlog_size %>
+repl-backlog-ttl <%= $valkey::repl_backlog_ttl %>
+
+################################## SECURITY ###################################
+
+<% if $valkey::requirepass { -%>
+<%   if $valkey::requirepass =~ Sensitive { -%>
+requirepass <%= $valkey::requirepass.unwrap %>
+<%   } else { -%>
+requirepass <%= $valkey::requirepass %>
+<%   } -%>
+<% } -%>
+<% $valkey::rename_commands.each |$cmd, $newcmd| { -%>
+rename-command <%= $cmd %> <%= $newcmd %>
+<% } -%>
+<% $valkey::acls.each |$acl| { -%>
+user <%= $acl %>
+<% } -%>
+
+################################### CLIENTS ####################################
+
+maxclients <%= $valkey::maxclients %>
+
+############################## MEMORY MANAGEMENT ################################
+
+<% if $valkey::maxmemory { -%>
+maxmemory <%= $valkey::maxmemory %>
+<% } -%>
+<% if $valkey::maxmemory_policy { -%>
+maxmemory-policy <%= $valkey::maxmemory_policy %>
+<% } -%>
+<% if $valkey::maxmemory_samples { -%>
+maxmemory-samples <%= $valkey::maxmemory_samples %>
+<% } -%>
+
+############################## APPEND ONLY MODE ###############################
+
+appendonly <%= $valkey::appendonly ? { true => 'yes', false => 'no' } %>
+appendfilename "<%= $valkey::appendfilename %>"
+appendfsync <%= $valkey::appendfsync %>
+auto-aof-rewrite-percentage <%= $valkey::auto_aof_rewrite_percentage %>
+auto-aof-rewrite-min-size <%= $valkey::auto_aof_rewrite_min_size %>
+
+################################## CLUSTER ##################################
+
+<% if $valkey::cluster_enabled { -%>
+cluster-enabled yes
+cluster-config-file <%= $valkey::cluster_config_file %>
+cluster-node-timeout <%= $valkey::cluster_node_timeout %>
+<% } -%>
+
+################################## SLOW LOG ###################################
+
+slowlog-log-slower-than <%= $valkey::slowlog_log_slower_than %>
+slowlog-max-len <%= $valkey::slowlog_max_len %>
+
+################################ CUSTOM OPTIONS ###############################
+
+<% $valkey::custom_options.each |$key, $value| { -%>
+<%= $key %> <%= $value %>
+<% } -%>
+
+<% if $valkey::extra_config_file { -%>
+include <%= $valkey::extra_config_file %>
+<% } -%>

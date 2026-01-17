@@ -1,0 +1,67 @@
+{
+  "name": "puppet-valkey",
+  "version": "1.0.0",
+  "author": "Sam Friedman",
+  "summary": "Puppet module to manage Valkey",
+  "license": "Apache-2.0",
+  "source": "https://github.com/samfriedman/puppet-valkey",
+  "project_page": "https://github.com/samfriedman/puppet-valkey",
+  "issues_url": "https://github.com/samfriedman/puppet-valkey/issues",
+  "dependencies": [
+    {
+      "name": "puppetlabs/stdlib",
+      "version_requirement": ">= 9.0.0 < 10.0.0"
+    },
+    {
+      "name": "puppet/systemd",
+      "version_requirement": ">= 2.0.0 < 10.0.0"
+    }
+  ],
+  "operatingsystem_support": [
+    {
+      "operatingsystem": "Debian",
+      "operatingsystemrelease": ["11", "12"]
+    },
+    {
+      "operatingsystem": "Ubuntu",
+      "operatingsystemrelease": ["20.04", "22.04", "24.04"]
+    },
+    {
+      "operatingsystem": "RedHat",
+      "operatingsystemrelease": ["8", "9", "10"]
+    },
+    {
+      "operatingsystem": "CentOS",
+      "operatingsystemrelease": ["9", "10"]
+    },
+    {
+      "operatingsystem": "AlmaLinux",
+      "operatingsystemrelease": ["8", "9", "10"]
+    },
+    {
+      "operatingsystem": "Rocky",
+      "operatingsystemrelease": ["8", "9", "10"]
+    },
+    {
+      "operatingsystem": "Fedora",
+      "operatingsystemrelease": ["40", "41"]
+    },
+    {
+      "operatingsystem": "Archlinux"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "puppet",
+      "version_requirement": ">= 7.0.0 < 9.0.0"
+    }
+  ],
+  "tags": [
+    "valkey",
+    "redis",
+    "cache",
+    "cluster",
+    "sentinel",
+    "key-value"
+  ]
+}
